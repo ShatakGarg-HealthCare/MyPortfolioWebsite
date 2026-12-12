@@ -1,0 +1,185 @@
+{
+  "entities": {
+    "PortfolioSettings": {
+      "title": "PortfolioSettings",
+      "description": "Editable professional profile, contact details, links, and resume metadata for Shatak Garg.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "roleSubtitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "headline": { "type": "string", "minLength": 5, "maxLength": 220 },
+        "intro": { "type": "string", "minLength": 10, "maxLength": 800 },
+        "philosophy": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "aboutParagraphs": { "type": "array", "description": "Biography paragraphs (max 8)." },
+        "location": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160, "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$" },
+        "phone": { "type": "string", "maxLength": 40 },
+        "linkedinUrl": { "type": "string", "maxLength": 300 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "githubUrl": { "type": "string", "maxLength": 300 },
+        "profileImageUrl": { "type": "string", "maxLength": 1000 },
+        "resumeUrl": { "type": "string", "maxLength": 1000 },
+        "resumeFileName": { "type": "string", "maxLength": 160 },
+        "logbookUrl": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "roleSubtitle", "headline", "intro", "philosophy", "aboutParagraphs", "location", "email", "resumeUrl", "updatedAt"]
+    },
+    "EducationItem": {
+      "title": "EducationItem",
+      "description": "Verified academic degree or qualification.",
+      "type": "object",
+      "properties": {
+        "degree": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "institution": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "location": { "type": "string", "maxLength": 120 },
+        "period": { "type": "string", "maxLength": 60 },
+        "completionYear": { "type": "string", "maxLength": 20 },
+        "score": { "type": "string", "maxLength": 60 },
+        "coursework": { "type": "array" },
+        "highlights": { "type": "array" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["degree", "institution", "location", "completionYear", "sortOrder", "updatedAt"]
+    },
+    "InternshipDepartment": {
+      "title": "InternshipDepartment",
+      "description": "Departmental rotation record from SMIH Dehradun internship.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "weekLabel": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["completed", "scheduled"] },
+        "dateRange": { "type": "string", "maxLength": 100 },
+        "overview": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "activities": { "type": "array" },
+        "keyLearnings": { "type": "array" },
+        "skills": { "type": "array" },
+        "improvements": { "type": "array" },
+        "metricsNote": { "type": "string", "maxLength": 400 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "weekLabel", "status", "overview", "activities", "keyLearnings", "skills", "improvements", "sortOrder", "updatedAt"]
+    },
+    "ProjectItem": {
+      "title": "ProjectItem",
+      "description": "Verified academic project or hospital operational case study.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "category": { "type": "string", "enum": ["Hospital Operations", "Bed Management", "Healthcare Quality", "Patient Flow & Experience", "Healthcare Research", "Hospital Administration"] },
+        "roleLabel": { "type": "string", "maxLength": 120 },
+        "organization": { "type": "string", "maxLength": 160 },
+        "period": { "type": "string", "maxLength": 80 },
+        "shortDescription": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "objective": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "contribution": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "methodology": { "type": "string", "maxLength": 1200 },
+        "outcomes": { "type": "array" },
+        "skills": { "type": "array" },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "featured": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "roleLabel", "organization", "period", "shortDescription", "objective", "contribution", "outcomes", "skills", "featured", "sortOrder", "updatedAt"]
+    },
+    "CertificationItem": {
+      "title": "CertificationItem",
+      "description": "Verified certification or completed course.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "issuer": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "completionDate": { "type": "string", "maxLength": 60 },
+        "credentialId": { "type": "string", "maxLength": 120 },
+        "verificationUrl": { "type": "string", "maxLength": 500 },
+        "certificateUrl": { "type": "string", "maxLength": 1000 },
+        "description": { "type": "string", "maxLength": 600 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "issuer", "completionDate", "sortOrder", "updatedAt"]
+    },
+    "AchievementItem": {
+      "title": "AchievementItem",
+      "description": "Verified academic, professional, or internship milestone.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "category": { "type": "string", "enum": ["Academic", "Internship Milestone", "Research & Project", "Professional", "Extracurricular"] },
+        "organization": { "type": "string", "maxLength": 160 },
+        "date": { "type": "string", "maxLength": 60 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "metric": { "type": "string", "maxLength": 80 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "organization", "date", "summary", "sortOrder", "updatedAt"]
+    },
+    "InterestItem": {
+      "title": "InterestItem",
+      "description": "Personal interest entry for the Beyond Work editorial gallery.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "caption": { "type": "string", "maxLength": 240 },
+        "description": { "type": "string", "maxLength": 500 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "caption", "sortOrder", "updatedAt"]
+    },
+    "ContactSubmission": {
+      "title": "ContactSubmission",
+      "description": "Visitor inquiry submitted via the portfolio contact form. Admin-only readable to protect visitor PII.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 160, "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$" },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["new", "read", "replied", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/portfolio_settings/{docId}": {
+      "schema": { "$ref": "#/entities/PortfolioSettings" },
+      "description": "Single public profile & resume configuration document (docId: main)."
+    },
+    "/education/{itemId}": {
+      "schema": { "$ref": "#/entities/EducationItem" },
+      "description": "Academic qualifications and coursework."
+    },
+    "/internship_departments/{deptId}": {
+      "schema": { "$ref": "#/entities/InternshipDepartment" },
+      "description": "SMIH Dehradun hospital administration internship departmental rotations."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectItem" },
+      "description": "Verified research projects and hospital operational case studies."
+    },
+    "/certifications/{certId}": {
+      "schema": { "$ref": "#/entities/CertificationItem" },
+      "description": "Verified certifications and completed courses."
+    },
+    "/achievements/{achId}": {
+      "schema": { "$ref": "#/entities/AchievementItem" },
+      "description": "Verified academic, research, and internship milestones."
+    },
+    "/interests/{interestId}": {
+      "schema": { "$ref": "#/entities/InterestItem" },
+      "description": "Personal interests displayed in the Beyond Work editorial gallery."
+    },
+    "/contact_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/ContactSubmission" },
+      "description": "Private visitor inquiries; public create with strict validation, admin-only read/update/delete."
+    }
+  }
+}

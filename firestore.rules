@@ -1,0 +1,310 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'shatakgarg@gmail.com';
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidStringList(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || val[0] is string);
+    }
+
+    function isValidEmail(val) {
+      return isValidString(val, 5, 160) && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    // Entity validation blueprints
+    function isValidPortfolioSettings(data) {
+      return data.keys().hasAll([
+          'name', 'roleSubtitle', 'headline', 'intro', 'philosophy',
+          'aboutParagraphs', 'location', 'email', 'resumeUrl', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'roleSubtitle', 'headline', 'intro', 'philosophy',
+          'aboutParagraphs', 'location', 'email', 'phone',
+          'linkedinUrl', 'instagramUrl', 'githubUrl',
+          'profileImageUrl', 'resumeUrl', 'resumeFileName', 'logbookUrl', 'updatedAt'
+        ])
+        && isValidString(data.name, 2, 100)
+        && isValidString(data.roleSubtitle, 2, 160)
+        && isValidString(data.headline, 5, 220)
+        && isValidString(data.intro, 10, 800)
+        && isValidString(data.philosophy, 5, 500)
+        && isValidStringList(data.aboutParagraphs, 8)
+        && isValidString(data.location, 2, 120)
+        && isValidEmail(data.email)
+        && isOptionalString(data, 'phone', 40)
+        && isOptionalString(data, 'linkedinUrl', 300)
+        && isOptionalString(data, 'instagramUrl', 300)
+        && isOptionalString(data, 'githubUrl', 300)
+        && isOptionalString(data, 'profileImageUrl', 1000)
+        && isValidString(data.resumeUrl, 1, 1000)
+        && isOptionalString(data, 'resumeFileName', 160)
+        && isOptionalString(data, 'logbookUrl', 1000)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidEducation(data) {
+      return data.keys().hasAll(['degree', 'institution', 'location', 'completionYear', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['degree', 'institution', 'location', 'period', 'completionYear', 'score', 'coursework', 'highlights', 'sortOrder', 'updatedAt'])
+        && isValidString(data.degree, 2, 160)
+        && isValidString(data.institution, 2, 200)
+        && isValidString(data.location, 2, 120)
+        && isOptionalString(data, 'period', 60)
+        && isValidString(data.completionYear, 4, 20)
+        && isOptionalString(data, 'score', 60)
+        && (!('coursework' in data) || isValidStringList(data.coursework, 20))
+        && (!('highlights' in data) || isValidStringList(data.highlights, 10))
+        && data.sortOrder is number
+        && data.updatedAt == request.time;
+    }
+
+    function isValidInternshipDepartment(data) {
+      return data.keys().hasAll(['name', 'weekLabel', 'status', 'overview', 'activities', 'keyLearnings', 'skills', 'improvements', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'weekLabel', 'status', 'dateRange', 'overview', 'activities', 'keyLearnings', 'skills', 'improvements', 'metricsNote', 'sortOrder', 'updatedAt'])
+        && isValidString(data.name, 2, 120)
+        && isValidString(data.weekLabel, 2, 80)
+        && data.status in ['completed', 'scheduled']
+        && isOptionalString(data, 'dateRange', 100)
+        && isValidString(data.overview, 10, 1000)
+        && isValidStringList(data.activities, 15)
+        && isValidStringList(data.keyLearnings, 15)
+        && isValidStringList(data.skills, 15)
+        && isValidStringList(data.improvements, 10)
+        && isOptionalString(data, 'metricsNote', 400)
+        && data.sortOrder is number
+        && data.updatedAt == request.time;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'roleLabel', 'organization', 'period',
+          'shortDescription', 'objective', 'contribution', 'outcomes',
+          'skills', 'featured', 'sortOrder', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'category', 'roleLabel', 'organization', 'period',
+          'shortDescription', 'objective', 'contribution', 'methodology',
+          'outcomes', 'skills', 'imageUrl', 'featured', 'sortOrder', 'updatedAt'
+        ])
+        && isValidString(data.title, 3, 180)
+        && data.category in [
+          'Hospital Operations',
+          'Bed Management',
+          'Healthcare Quality',
+          'Patient Flow & Experience',
+          'Healthcare Research',
+          'Hospital Administration'
+        ]
+        && isValidString(data.roleLabel, 2, 120)
+        && isValidString(data.organization, 2, 160)
+        && isValidString(data.period, 2, 80)
+        && isValidString(data.shortDescription, 10, 500)
+        && isValidString(data.objective, 10, 1000)
+        && isValidString(data.contribution, 10, 1200)
+        && isOptionalString(data, 'methodology', 1200)
+        && isValidStringList(data.outcomes, 10)
+        && isValidStringList(data.skills, 15)
+        && isOptionalString(data, 'imageUrl', 1000)
+        && data.featured is bool
+        && data.sortOrder is number
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCertification(data) {
+      return data.keys().hasAll(['title', 'issuer', 'completionDate', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'issuer', 'completionDate', 'credentialId', 'verificationUrl', 'certificateUrl', 'description', 'sortOrder', 'updatedAt'])
+        && isValidString(data.title, 2, 180)
+        && isValidString(data.issuer, 2, 160)
+        && isValidString(data.completionDate, 2, 60)
+        && isOptionalString(data, 'credentialId', 120)
+        && isOptionalString(data, 'verificationUrl', 500)
+        && isOptionalString(data, 'certificateUrl', 1000)
+        && isOptionalString(data, 'description', 600)
+        && data.sortOrder is number
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAchievement(data) {
+      return data.keys().hasAll(['title', 'category', 'organization', 'date', 'summary', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'category', 'organization', 'date', 'summary', 'metric', 'sortOrder', 'updatedAt'])
+        && isValidString(data.title, 3, 180)
+        && data.category in ['Academic', 'Internship Milestone', 'Research & Project', 'Professional', 'Extracurricular']
+        && isValidString(data.organization, 2, 160)
+        && isValidString(data.date, 2, 60)
+        && isValidString(data.summary, 10, 600)
+        && isOptionalString(data, 'metric', 80)
+        && data.sortOrder is number
+        && data.updatedAt == request.time;
+    }
+
+    function isValidInterest(data) {
+      return data.keys().hasAll(['title', 'caption', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'caption', 'description', 'imageUrl', 'sortOrder', 'updatedAt'])
+        && isValidString(data.title, 2, 100)
+        && isValidString(data.caption, 2, 240)
+        && isOptionalString(data, 'description', 500)
+        && isOptionalString(data, 'imageUrl', 1000)
+        && data.sortOrder is number
+        && data.updatedAt == request.time;
+    }
+
+    function isValidContactSubmission(data) {
+      return data.keys().hasAll(['name', 'email', 'subject', 'message', 'status', 'createdAt'])
+        && data.keys().hasOnly(['name', 'email', 'subject', 'message', 'status', 'createdAt'])
+        && isValidString(data.name, 2, 100)
+        && isValidEmail(data.email)
+        && isValidString(data.subject, 3, 180)
+        && isValidString(data.message, 10, 3000)
+        && data.status in ['new', 'read', 'replied', 'archived']
+        && data.createdAt is timestamp;
+    }
+
+    // 1. Portfolio Settings (single doc 'main', public get, admin write)
+    match /portfolio_settings/{docId} {
+      allow get: if isValidId(docId) && docId == 'main';
+      allow create: if isAdmin() && docId == 'main' && isValidPortfolioSettings(incoming());
+      allow update: if isAdmin() && docId == 'main' && isValidPortfolioSettings(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'roleSubtitle', 'headline', 'intro', 'philosophy',
+          'aboutParagraphs', 'location', 'email', 'phone',
+          'linkedinUrl', 'instagramUrl', 'githubUrl',
+          'profileImageUrl', 'resumeUrl', 'resumeFileName', 'logbookUrl', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // 2. Education
+    match /education/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if resource.data.sortOrder >= 0;
+      allow create: if isAdmin() && isValidId(itemId) && isValidEducation(incoming());
+      allow update: if isAdmin() && isValidId(itemId) && isValidEducation(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'degree', 'institution', 'location', 'period', 'completionYear',
+          'score', 'coursework', 'highlights', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    // 3. Internship Departments (SMIH Dehradun)
+    match /internship_departments/{deptId} {
+      allow get: if isValidId(deptId);
+      allow list: if resource.data.sortOrder >= 0;
+      allow create: if isAdmin() && isValidId(deptId) && isValidInternshipDepartment(incoming());
+      allow update: if isAdmin() && isValidId(deptId) && isValidInternshipDepartment(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'weekLabel', 'status', 'dateRange', 'overview',
+          'activities', 'keyLearnings', 'skills', 'improvements',
+          'metricsNote', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(deptId);
+    }
+
+    // 4. Projects & Case Studies
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if resource.data.sortOrder >= 0;
+      allow create: if isAdmin() && isValidId(projectId) && isValidProject(incoming());
+      allow update: if isAdmin() && isValidId(projectId) && isValidProject(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'roleLabel', 'organization', 'period',
+          'shortDescription', 'objective', 'contribution', 'methodology',
+          'outcomes', 'skills', 'imageUrl', 'featured', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    // 5. Certifications & Courses
+    match /certifications/{certId} {
+      allow get: if isValidId(certId);
+      allow list: if resource.data.sortOrder >= 0;
+      allow create: if isAdmin() && isValidId(certId) && isValidCertification(incoming());
+      allow update: if isAdmin() && isValidId(certId) && isValidCertification(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'issuer', 'completionDate', 'credentialId',
+          'verificationUrl', 'certificateUrl', 'description', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(certId);
+    }
+
+    // 6. Achievements
+    match /achievements/{achId} {
+      allow get: if isValidId(achId);
+      allow list: if resource.data.sortOrder >= 0;
+      allow create: if isAdmin() && isValidId(achId) && isValidAchievement(incoming());
+      allow update: if isAdmin() && isValidId(achId) && isValidAchievement(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'organization', 'date', 'summary', 'metric', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(achId);
+    }
+
+    // 7. Personal Interests (Beyond Work)
+    match /interests/{interestId} {
+      allow get: if isValidId(interestId);
+      allow list: if resource.data.sortOrder >= 0;
+      allow create: if isAdmin() && isValidId(interestId) && isValidInterest(incoming());
+      allow update: if isAdmin() && isValidId(interestId) && isValidInterest(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'caption', 'description', 'imageUrl', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(interestId);
+    }
+
+    // 8. Contact Submissions (PII isolated strictly to admin reads)
+    match /contact_submissions/{submissionId} {
+      allow get: if isAdmin() && isValidId(submissionId);
+      allow list: if isAdmin() && resource.data.status in ['new', 'read', 'replied', 'archived'];
+      allow create: if isValidId(submissionId)
+        && isValidContactSubmission(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(submissionId)
+        && isValidContactSubmission(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().name == existing().name
+        && incoming().email == existing().email
+        && incoming().subject == existing().subject
+        && incoming().message == existing().message
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(submissionId);
+    }
+  }
+}
